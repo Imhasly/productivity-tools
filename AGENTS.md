@@ -51,10 +51,16 @@ agents stop a command. So:
 
 - Start the long step as a background or long-running command (in Claude Code, a background
   command), and wait for it to end. Do not run it in the foreground with a short time-out.
+- If you cannot run a command in the background, start it on its own with its output in a
+  log file, then read the log every few minutes until it ends with one of the lines below:
+
+      Start-Process powershell -WindowStyle Hidden -ArgumentList '-ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1"' -RedirectStandardOutput "<suite>\voiceto-install.log" -RedirectStandardError "<suite>\voiceto-install.err"
+
 - It has finished when the command has exited. `setup.ps1` then ends with either
   `Everything is in place.` or a `Still to do:` list. VoiceTo's own installer ends with
-  `Done. Start VoiceTo with run.bat ...` and exit code 0 when it worked, and with
-  `VoiceTo is NOT installed: ...` and exit code 1 when it did not.
+  `Done. Start VoiceTo with run.bat ...` (and a `Config:` line) and exit code 0 when it
+  worked, and with exit code 1 and lines saying what failed when it did not (usually
+  `VoiceTo is NOT installed: ...`, or `Python 3.12 was not found: ...`).
 - Running it again is safe: the tools already fetched are skipped, pip keeps what is
   installed, and the model download carries on from what is already on disk.
 
@@ -70,7 +76,7 @@ background.
 To use a different suite folder, set it first: `$env:PRODUCTIVITY_TOOLS = "D:\Tools"`.
 
 You should see `fetching` lines for the five tools, pip and model-download output for
-VoiceTo, and finally:
+VoiceTo, and finally (followed by the suite's folder):
 
     Everything is in place.  Open Productivity tools from the desktop.
 
@@ -83,10 +89,17 @@ If it ends with `Still to do:` instead, go to section 4.
        git --version
        py -3.12 --version
 
-   Install whichever is missing, then open a new PowerShell window so it is found:
+   Install whichever is missing:
 
        winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
        winget install --id Python.Python.3.12 -e --source winget --accept-source-agreements --accept-package-agreements
+
+   A program installed now is not found by a shell that was already open. A person would
+   open a new PowerShell window; you load the new PATH into your shell instead (in front of
+   each of the next commands, joined with `;`, if your shell does not keep it from one
+   command to the next). `setup.ps1` does this for itself.
+
+       $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 
 2. Make the suite folder and fetch the launcher into it (replace `<suite>`):
 
@@ -110,8 +123,13 @@ If it ends with `Still to do:` instead, go to section 4.
 ## 3. Check that it worked
 
 1. All five folders exist in the suite folder, and `setup.ps1` ends with
-   `Everything is in place.` It checks that VoiceTo starts in its environment and that its
-   speech models are on disk.
+   `Everything is in place.` It checks that VoiceTo's package and speech engine import in
+   its environment and that its speech models are on disk.
+
+   If the person turned down the 4.3 GB download, `setup.ps1` keeps listing VoiceTo under
+   `Still to do:`. That is expected: do not use `-Install` to clear it. The VoiceTo and
+   RecordAll rows on the card then read `Not set up · run setup.ps1`, and the tests in step 2
+   cannot run, because they use VoiceTo's environment; skip them.
 2. Run the tests. From each of `Productivity Tools`, `ProjectTrack` and `RecordAll`:
 
        & "..\VoiceTo\.venv\Scripts\python.exe" -m pytest tests -q
@@ -135,7 +153,10 @@ If it ends with `Still to do:` instead, go to section 4.
 `setup.ps1` ends with a `Still to do:` list, each item with the command that fixes it.
 Run the command, then run `setup.ps1` again. The usual causes:
 
-- **ffmpeg was only just installed.** Open a new PowerShell window and run `setup.ps1` again.
+- **ffmpeg or Python is listed although it was just installed.** `setup.ps1` reads the PATH
+  afresh each time it runs, so it finds a finished install. If it still lists it, the install
+  did not finish: run the winget command again and read what it prints (Windows may have
+  shown a prompt that was turned down).
 - **RecordAll says ffmpeg was not found right after an install that added it** (the recording
   stays as two WAV files, or a transcript fails with "ffmpeg is needed to read the recording
   but was not found"). Programs started from the desktop may not see the new PATH until the
@@ -160,6 +181,9 @@ Run the command, then run `setup.ps1` again. The usual causes:
 - **VoiceTo at sign-in:**
   `powershell -ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1" -Startup -NoModels`
   adds it to Startup.
+- **ffmpeg, if this install added it:** ask them to sign out of Windows and in again once
+  before they record a call. RecordAll, started from the desktop, may not find ffmpeg until
+  then.
 - **Recording calls:** they should tell the people on a call that it is being recorded.
 - **Where their files go:** what the tools save for them is in `Documents\Productivity Tools`:
   `Meetings` holds each call's recording, transcript and summary; `Hours` holds

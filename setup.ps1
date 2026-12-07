@@ -36,6 +36,10 @@ if ((Split-Path $here -Leaf) -ne "Productivity Tools") {
     exit 1
 }
 
+# Look with the PATH a new window would have, so that Git, Python or ffmpeg installed since
+# this shell was opened is found.
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+
 function Invoke-Checked([scriptblock]$run) {
     # "Continue", so that a line the program prints on stderr does not stop the script; its
     # exit code decides whether it worked.

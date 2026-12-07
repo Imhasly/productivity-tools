@@ -15,6 +15,7 @@ set it first:    $env:PRODUCTIVITY_TOOLS = "D:\Tools"
 Run it again at any time: it skips what is already there.
 #>
 & {  # everything inside the braces, so the pasted line leaves the PowerShell window's settings as they were
+[CmdletBinding()]  # a misspelt parameter stops it, instead of installing into the default folder
 param(
     [string]$Folder = $(if ($env:PRODUCTIVITY_TOOLS) { $env:PRODUCTIVITY_TOOLS } else { Join-Path $env:USERPROFILE "Productivity Tools Suite" }),
     [string]$Owner = "Imhasly",  # the GitHub account the tools are fetched from
