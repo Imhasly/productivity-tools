@@ -107,10 +107,21 @@ function Find-Missing {
             }
         }
     }
-    if ((Test-Path -LiteralPath $markit) -and -not (Test-Path -LiteralPath (Join-Path $markit "Draftmark.exe"))) {
-        @{ What = "MarkIt's CAD capture program is not built (needed for STL and Onshape views and for 'Get an agent to add images'; snips, pasted images and image files work without it)."
-           Show = "powershell -ExecutionPolicy Bypass -File `"$markit\Build.ps1`" -OutputPath `"$markit\Draftmark.exe`""
-           Do = { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $markit "Build.ps1") -OutputPath (Join-Path $markit "Draftmark.exe") } }
+    if (Test-Path -LiteralPath $markit) {
+        $build = @{ Show = "powershell -ExecutionPolicy Bypass -File `"$markit\Build.ps1`" -OutputPath `"$markit\Draftmark.exe`""
+                    Do = { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $markit "Build.ps1") -OutputPath (Join-Path $markit "Draftmark.exe") } }
+        $program = Get-Item -LiteralPath (Join-Path $markit "Draftmark.exe") -ErrorAction SilentlyContinue
+        if (-not $program) {
+            $build.What = "MarkIt's CAD capture program is not built (needed for STL and Onshape views and for 'Get an agent to add images'; snips, pasted images and image files work without it)."
+            $build
+        }
+        elseif (Get-ChildItem -LiteralPath (Join-Path $markit "src") -Filter *.cs -ErrorAction SilentlyContinue |
+                Where-Object { $_.LastWriteTimeUtc -gt $program.LastWriteTimeUtc }) {
+            # As after a "git pull" that changed its source.  The editor and this program each work out
+            # where MarkIts are saved, so they must come from the same version of MarkIt.
+            $build.What = "MarkIt's CAD capture program is older than its source, as after an update.  Close MarkIt and build it again, so that it and the editor save in the same place."
+            $build
+        }
     }
 }
 

@@ -57,9 +57,11 @@ which needs Pillow.
 ## Use
 - **Your files:** what the tools save for you is in `Documents\Productivity Tools`:
   `Meetings` (each call's recording, transcript and summary, in a folder named for its date
-  and time) and `Hours` (ProjectTrack's record and its exports). MarkIt is the exception: it
-  keeps its MarkIts and exports in its own folder, in `MarkIt\Reviews`, `MarkIt\StudioData`
-  and `MarkIt\Exports`, so move those out before deleting the suite folder.
+  and time), `Hours` (ProjectTrack's record and its exports) and `MarkIt` (its MarkIts and
+  the packets it exports). Until 7 December 2026 MarkIt kept those in its own folder, in
+  `MarkIt\Reviews`, `MarkIt\StudioData` and `MarkIt\Exports`; once updated, it moves them to
+  Documents the next time it opens. Before deleting a suite folder installed before then,
+  check that those three folders are gone, or move what is in them.
 - **Open:** double-click **Productivity tools** on the desktop.
 - **MarkIt** row: shows whether MarkIt is open. Click to open it (or bring it to the front).
 - **VoiceTo** row: shows whether VoiceTo is running in the tray. Click to start it if not.

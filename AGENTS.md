@@ -187,21 +187,30 @@ Run the command, then run `setup.ps1` again. The usual causes:
 - **Recording calls:** they should tell the people on a call that it is being recorded.
 - **Where their files go:** what the tools save for them is in `Documents\Productivity Tools`:
   `Meetings` holds each call's recording, transcript and summary; `Hours` holds
-  ProjectTrack's `hours.json` and its exports. MarkIt is the exception: it keeps its MarkIts
-  and exports in its own folder, in `MarkIt\Reviews`, `MarkIt\StudioData` and
-  `MarkIt\Exports`. Tell them this, so they can find a transcript or an export later.
+  ProjectTrack's `hours.json` and its exports; `MarkIt` holds its MarkIts and the packets it
+  exports. Tell them this, so they can find a transcript or an export later.
   VoiceTo's settings are in `%APPDATA%\VoiceTo`.
 - **Meeting summaries:** RecordAll's `summary.py` lays a meeting summary out as a PDF. It
   runs on the installed Python and needs ReportLab, which `setup.ps1` installs.
 - **That data is theirs and stays on the PC.** Never commit, upload or paste it anywhere.
 - **Nothing here needs administrator rights**, apart from what winget itself asks for. Do not
   run the scripts as administrator.
-- **To update later:** `git pull` in each of the five folders, then run `setup.ps1` again.
-- **To remove it:** first move `Reviews`, `StudioData` and `Exports` out of the `MarkIt`
-  folder if the person wants to keep their MarkIts: deleting the suite folder deletes them.
-  Then delete the suite folder and the desktop icon. VoiceTo's settings are in
-  `%APPDATA%\VoiceTo`, its log in `%LOCALAPPDATA%\VoiceTo`, and the speech models in
+- **To update later:** ask the person to close MarkIt, `git pull` in each of the five folders,
+  then run `setup.ps1` again. When an update has changed the source of MarkIt's CAD capture
+  program, `setup.ps1` lists that program to be built again. Build it: it and the editor must
+  come from the same version of MarkIt to save in the same place.
+- **To remove it:** look in the suite's `MarkIt` folder first. If it still holds `Reviews`,
+  `StudioData` or `Exports`, they are from before MarkIt saved in Documents, and deleting the
+  suite folder deletes them. If the person wants to keep their MarkIts, copy what is in each
+  into the folder of the same name in `Documents\Productivity Tools\MarkIt`, replacing nothing
+  that is already there. For each of the three that is there, as here for `Reviews`:
+
+      robocopy "<suite>\MarkIt\Reviews" "$([Environment]::GetFolderPath('MyDocuments'))\Productivity Tools\MarkIt\Reviews" /E /XC /XN /XO
+
+  robocopy's exit codes below 8 mean it worked. Check that the copies are there. Then delete
+  the suite folder and the desktop icon. VoiceTo's settings are in `%APPDATA%\VoiceTo`, its
+  log in `%LOCALAPPDATA%\VoiceTo`, and the speech models in
   `%USERPROFILE%\.cache\huggingface\hub`. Leave `Documents\Productivity Tools` alone unless
-  the person asks: it holds their meetings and hours.
+  the person asks: it holds their meetings, hours and MarkIts.
 
 Each tool's own `README.md` says how to use it and how it works.
