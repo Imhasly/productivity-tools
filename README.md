@@ -17,15 +17,26 @@ anything else.
 Each tool has its own repository and its own README.
 
 ## Install
+**Nearly all of the download is two AI models, about 4.3 GB together.** They are fetched once
+from Hugging Face and then run on your own PC, which is how dictation and transcripts work
+offline:
+
+- **NVIDIA Parakeet TDT 0.6B v3**, about 3.2 GB: the speech recognition, for VoiceTo's
+  dictation and RecordAll's transcripts. It is fetched in two precisions, an accurate one and
+  a faster one, as
+  [the ONNX conversion that istupakov publishes](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/tree/main).
+- **Qwen2.5 1.5B Instruct**, about 1.1 GB: a small language model that tidies up what you
+  dictate with VoiceTo. It is
+  [one file that Qwen publishes](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/qwen2.5-1.5b-instruct-q4_k_m.gguf).
+
 **The quick way.** Paste this one line into PowerShell:
 
     irm https://raw.githubusercontent.com/Imhasly/productivity-tools/main/install.ps1 | iex
 
 It installs Git and Python 3.12 if they are missing, puts the suite in `Productivity Tools
 Suite` in your user folder, fetches the five tools, installs what they need and puts a
-**Productivity tools** icon on the desktop. VoiceTo's speech models are the big part, a
-download of about 4.3 GB. [`install.ps1`](install.ps1) is short; read it first if you like to
-know what a pasted command does.
+**Productivity tools** icon on the desktop. [`install.ps1`](install.ps1) is short; read it
+first if you like to know what a pasted command does.
 
 **With an AI agent** (Claude Code or similar). Point it at this repository and ask it to set
 the suite up. [`AGENTS.md`](AGENTS.md) gives it the steps, the checks and what to ask you
@@ -45,7 +56,7 @@ install anything.
    It fetches the other four tools beside this folder (skipping any already there), puts a
    **Productivity tools** icon on the desktop, and installs what the tools need that is
    missing: Pillow, ReportLab (for meeting summaries), ffmpeg, VoiceTo's own environment and
-   speech models (a large download) and MarkIt's CAD capture program. Without `-Install` it
+   the two models (the large download) and MarkIt's CAD capture program. Without `-Install` it
    only lists what is missing, with the command for each.
 
 The launcher finds the other tools by folder name, side by side with this one:
@@ -97,6 +108,6 @@ which needs Pillow.
   and making the card one row taller (`H`).
 - ProjectTrack has not been moved onto `ui.py`.
 - `install.ps1` and `setup.ps1` have been run on the PC the tools were built on, not yet on a
-  clean one: there, Git, Python, ffmpeg and the speech models were already present.
+  clean one: there, Git, Python, ffmpeg and the two models were already present.
 
 Built November 2026; MarkIt's row added December 2026. MIT licence: see `LICENSE`.

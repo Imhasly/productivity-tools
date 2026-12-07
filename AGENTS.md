@@ -34,9 +34,17 @@ Get a clear yes to each of these before you run anything:
    - Git and Python 3.12, if missing (installed with winget; Windows may show a prompt that
      only they can approve).
    - Pillow, ReportLab (for meeting summaries as PDFs) and ffmpeg.
-   - VoiceTo's own Python environment (about 250 MB of packages) and its speech models
-     (about 4.3 GB, downloaded once from Hugging Face). This is the long part: 20 to 60
-     minutes, depending on the connection.
+   - VoiceTo's own Python environment (about 250 MB of packages) and its two AI models
+     (about 4.3 GB together, downloaded once from Hugging Face). This is the long part: 20
+     to 60 minutes, depending on the connection. Tell the person what the size is for: the
+     two run on their own PC from then on, which is how dictation and transcripts work
+     offline. Name them:
+     - **NVIDIA Parakeet TDT 0.6B v3**, about 3.2 GB, from
+       `istupakov/parakeet-tdt-0.6b-v3-onnx` (an ONNX conversion of NVIDIA's model): the
+       speech recognition, for VoiceTo's dictation and RecordAll's transcripts. It is fetched
+       in two precisions, an accurate one and a faster one.
+     - **Qwen2.5 1.5B Instruct**, about 1.1 GB, from `Qwen/Qwen2.5-1.5B-Instruct-GGUF`: a
+       small language model that tidies up what is dictated with VoiceTo.
    - A **Productivity tools** icon on their desktop.
 3. **If they do not want the 4.3 GB download:** VoiceTo will not work, and neither will the
    RecordAll, which runs on VoiceTo's environment. ProjectTrack, MarkIt and the
@@ -124,7 +132,7 @@ If it ends with `Still to do:` instead, go to section 4.
 
 1. All five folders exist in the suite folder, and `setup.ps1` ends with
    `Everything is in place.` It checks that VoiceTo's package and speech engine import in
-   its environment and that its speech models are on disk.
+   its environment and that its two models are on disk.
 
    If the person turned down the 4.3 GB download, `setup.ps1` keeps listing VoiceTo under
    `Still to do:`. That is expected: do not use `-Install` to clear it. The VoiceTo and
@@ -209,8 +217,13 @@ Run the command, then run `setup.ps1` again. The usual causes:
 
   robocopy's exit codes below 8 mean it worked. Check that the copies are there. Then delete
   the suite folder and the desktop icon. VoiceTo's settings are in `%APPDATA%\VoiceTo`, its
-  log in `%LOCALAPPDATA%\VoiceTo`, and the speech models in
-  `%USERPROFILE%\.cache\huggingface\hub`. Leave `Documents\Productivity Tools` alone unless
-  the person asks: it holds their meetings, hours and MarkIts.
+  log in `%LOCALAPPDATA%\VoiceTo`, and the two models in the Hugging Face cache:
+  `%USERPROFILE%\.cache\huggingface\hub`, or the folder `HF_HUB_CACHE` names, or `hub`
+  inside the folder `HF_HOME` names, if the person has set either. They are the folders
+  `models--istupakov--parakeet-tdt-0.6b-v3-onnx` and
+  `models--Qwen--Qwen2.5-1.5B-Instruct-GGUF`. That cache can hold other programs' models too,
+  and another program may use these same two: ask the person whether they want the space
+  back, and if they do, delete only those two folders. Leave `Documents\Productivity Tools`
+  alone unless the person asks: it holds their meetings, hours and MarkIts.
 
 Each tool's own `README.md` says how to use it and how it works.
