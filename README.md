@@ -44,9 +44,9 @@ install anything.
 
    It fetches the other four tools beside this folder (skipping any already there), puts a
    **Productivity tools** icon on the desktop, and installs what the tools need that is
-   missing: Pillow, ffmpeg, VoiceTo's own environment and speech models (a large download)
-   and MarkIt's CAD capture program. Without `-Install` it only lists what is missing, with
-   the command for each.
+   missing: Pillow, ReportLab (for meeting summaries), ffmpeg, VoiceTo's own environment and
+   speech models (a large download) and MarkIt's CAD capture program. Without `-Install` it
+   only lists what is missing, with the command for each.
 
 The launcher finds the other tools by folder name, side by side with this one:
 `ProjectTrack`, `RecordAll`, `VoiceTo` and `MarkIt`. RecordAll and the
@@ -55,10 +55,11 @@ tests run on VoiceTo's own Python environment (`VoiceTo\.venv`, made by VoiceTo'
 which needs Pillow.
 
 ## Use
-- **Your files:** everything the tools save for you is in `Documents\Productivity Tools`:
+- **Your files:** what the tools save for you is in `Documents\Productivity Tools`:
   `Meetings` (each call's recording, transcript and summary, in a folder named for its date
-  and time) and `Hours` (ProjectTrack's record and its exports). Nothing of yours is
-  kept in the program folders.
+  and time) and `Hours` (ProjectTrack's record and its exports). MarkIt is the exception: it
+  keeps its MarkIts and exports in its own folder, in `MarkIt\Reviews`, `MarkIt\StudioData`
+  and `MarkIt\Exports`, so move those out before deleting the suite folder.
 - **Open:** double-click **Productivity tools** on the desktop.
 - **MarkIt** row: shows whether MarkIt is open. Click to open it (or bring it to the front).
 - **VoiceTo** row: shows whether VoiceTo is running in the tray. Click to start it if not.
@@ -74,8 +75,10 @@ which needs Pillow.
   reads "2 h 19 min · running · ProjectTrack", the recorder's "Recording 12:34 ·
   RecordAll"), the clock's saved total in `Documents\Productivity Tools\Hours\hours.json`, and whether VoiceTo's
   and MarkIt's single-instance markers exist. MarkIt names its marker after its own folder, so
-  the launcher works the same name out for `..\MarkIt`. A click starts the tool exactly as its
-  own desktop icon does.
+  the launcher works the same name out for `..\MarkIt`. A click starts the tool with `pythonw`:
+  VoiceTo and RecordAll on VoiceTo's environment, the others on the installed Python. When a
+  tool's folder or that Python is missing, its row says so (`Not installed · run setup.ps1`,
+  `Not set up · run setup.ps1`) and a click on it does nothing.
 - `ui.py` also says where saved files go (`saved_files`): the Documents folder as Windows
   reports it, so a Documents folder that has been moved is followed.
 - `ui.py`: the shared look, used by this window and by RecordAll: the dark

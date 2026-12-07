@@ -37,6 +37,23 @@ def test_markit_states():
     assert tools.markit_status(False) == ("Not open · click to start", False)
 
 
+def test_a_tool_that_cannot_start_says_so():
+    assert tools.setup_status(True, True) is None
+    assert tools.setup_status(False, True) == "Not installed · run setup.ps1"
+    assert tools.setup_status(False, False) == "Not installed · run setup.ps1"
+    assert tools.setup_status(True, False) == "Not set up · run setup.ps1"
+
+
+def test_a_tool_is_checked_for_its_folder_and_python(tmp_path):
+    python = tmp_path / "VoiceTo" / ".venv" / "Scripts" / "pythonw.exe"
+    tool = tools.Tool("voiceto", "VoiceTo", "", "", [str(python), "-m", "voiceto"], tmp_path / "VoiceTo")
+    assert tool.problem() == "Not installed · run setup.ps1"
+    python.parent.mkdir(parents=True)
+    assert tool.problem() == "Not set up · run setup.ps1"
+    python.write_bytes(b"")
+    assert tool.problem() is None
+
+
 def test_markit_marker_is_named_for_its_folder():
     here = tools.markit_mutex(Path(r"C:\Tools\MarkIt"))
     assert here == tools.markit_mutex(Path(r"c:\tools\markit"))  # MarkIt compares folders without case

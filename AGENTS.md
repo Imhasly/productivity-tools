@@ -4,6 +4,11 @@ You are helping someone install this suite on their own Windows 11 PC. Work thro
 sections in order, in PowerShell. Each step says what you should see. If a step fails twice,
 stop and tell the person what happened; do not improvise around it.
 
+The launcher belongs at `<suite>\Productivity Tools`, inside the suite folder you agree on in
+section 1. A copy of this repository cloned somewhere else just to read this file is not the
+install: do not run `setup.ps1` from it (it refuses to run from a folder with any other name),
+and do not fetch the other tools beside it.
+
 ## What you are installing
 
 Five tools, each its own repository, as five folders side by side in one suite folder:
@@ -28,13 +33,35 @@ Get a clear yes to each of these before you run anything:
 2. **What will be installed.** Say it plainly:
    - Git and Python 3.12, if missing (installed with winget; Windows may show a prompt that
      only they can approve).
-   - Pillow and ffmpeg.
+   - Pillow, ReportLab (for meeting summaries as PDFs) and ffmpeg.
    - VoiceTo's own Python environment (about 250 MB of packages) and its speech models
-     (about 4.3 GB, downloaded once from Hugging Face). This is the long part.
+     (about 4.3 GB, downloaded once from Hugging Face). This is the long part: 20 to 60
+     minutes, depending on the connection.
    - A **Productivity tools** icon on their desktop.
 3. **If they do not want the 4.3 GB download:** VoiceTo will not work, and neither will the
    RecordAll, which runs on VoiceTo's environment. ProjectTrack, MarkIt and the
-   launcher still work. In that case use the steps in section 2b and leave out `-Install`.
+   launcher still work. In that case use the steps in section 2b, do not run VoiceTo's
+   installer, and do not use `-Install`.
+
+## How long it takes, and how to wait for it
+
+Everything is quick except VoiceTo's install, which downloads about 4.3 GB and loads each
+model once. It can run for 20 to 60 minutes, far longer than the few minutes after which most
+agents stop a command. So:
+
+- Start the long step as a background or long-running command (in Claude Code, a background
+  command), and wait for it to end. Do not run it in the foreground with a short time-out.
+- It has finished when the command has exited. `setup.ps1` then ends with either
+  `Everything is in place.` or a `Still to do:` list. VoiceTo's own installer ends with
+  `Done. Start VoiceTo with run.bat ...` and exit code 0 when it worked, and with
+  `VoiceTo is NOT installed: ...` and exit code 1 when it did not.
+- Running it again is safe: the tools already fetched are skipped, pip keeps what is
+  installed, and the model download carries on from what is already on disk.
+
+The step-by-step route (2b) suits an agent better: its short steps run in the foreground and
+you see each result, and only VoiceTo's installer has to run in the background. The one
+command (2a) is meant for a person pasting it into PowerShell; if you use it, run it in the
+background.
 
 ## 2a. Install with one command
 
@@ -58,25 +85,33 @@ If it ends with `Still to do:` instead, go to section 4.
 
    Install whichever is missing, then open a new PowerShell window so it is found:
 
-       winget install --id Git.Git -e
-       winget install --id Python.Python.3.12 -e
+       winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
+       winget install --id Python.Python.3.12 -e --source winget --accept-source-agreements --accept-package-agreements
 
 2. Make the suite folder and fetch the launcher into it (replace `<suite>`):
 
        New-Item -ItemType Directory -Force "<suite>"
        git clone https://github.com/Imhasly/productivity-tools.git "<suite>\Productivity Tools"
 
-3. Run the setup script. It fetches the other four tools, installs what is missing and makes
-   the desktop icon:
+3. Run the setup script without `-Install`. It takes a minute or two: it fetches the other
+   four tools, makes the desktop icon and lists what is missing, with the command for each:
 
-       powershell -ExecutionPolicy Bypass -File "<suite>\Productivity Tools\setup.ps1" -Install
+       powershell -ExecutionPolicy Bypass -File "<suite>\Productivity Tools\setup.ps1"
 
-   Without `-Install` it fetches the tools and makes the icon, and only lists what is missing,
-   with the command for each. Run the ones the person agreed to.
+4. Run the listed commands the person agreed to. Run the short ones directly. Run VoiceTo's
+   installer as a background command and wait for it (see above):
+
+       powershell -ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1"
+
+   Then run `setup.ps1` again: it should end with `Everything is in place.` Instead of running
+   the commands one by one, you can also run `setup.ps1` with `-Install` as a background
+   command; it runs them all.
 
 ## 3. Check that it worked
 
-1. All five folders exist in the suite folder, and `VoiceTo\.venv\Scripts\pythonw.exe` exists.
+1. All five folders exist in the suite folder, and `setup.ps1` ends with
+   `Everything is in place.` It checks that VoiceTo starts in its environment and that its
+   speech models are on disk.
 2. Run the tests. From each of `Productivity Tools`, `ProjectTrack` and `RecordAll`:
 
        & "..\VoiceTo\.venv\Scripts\python.exe" -m pytest tests -q
@@ -89,7 +124,8 @@ If it ends with `Still to do:` instead, go to section 4.
    its summary tests need ReportLab, which VoiceTo's environment does not have.
 3. Ask the person to double-click **Productivity tools** on the desktop. A dark card with
    four rows appears: MarkIt, VoiceTo, RecordAll, ProjectTrack. Clicking a row opens
-   that tool.
+   that tool. A row that reads `Not installed · run setup.ps1` or `Not set up · run setup.ps1`
+   belongs to a tool whose folder or environment is missing; a click on it does nothing.
 4. Tell them how VoiceTo starts: click its row. The first time, its Settings window opens.
    After that it sits in the system tray; holding **Caps Lock** dictates into whatever app
    has the keyboard.
@@ -100,8 +136,14 @@ If it ends with `Still to do:` instead, go to section 4.
 Run the command, then run `setup.ps1` again. The usual causes:
 
 - **ffmpeg was only just installed.** Open a new PowerShell window and run `setup.ps1` again.
-- **VoiceTo's install stopped part-way** (a dropped connection during the model download).
-  Run `VoiceTo\install.ps1` again; it carries on from what is already downloaded.
+- **RecordAll says ffmpeg was not found right after an install that added it** (the recording
+  stays as two WAV files, or a transcript fails with "ffmpeg is needed to read the recording
+  but was not found"). Programs started from the desktop may not see the new PATH until the
+  person signs out of Windows and in again. Ask them to do that once.
+- **VoiceTo is only half installed** (for example a dropped connection during the model
+  download). The list says what is missing. Run its installer again, as a background command:
+  `powershell -ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1"`. It carries on
+  from what is already downloaded.
 - **MarkIt's `Draftmark.exe` is blocked or has gone**, for example with "An Application
   Control policy has blocked this file". Smart App Control, a Defender attack-surface-reduction
   rule (common on work PCs) or another antivirus can block or remove the freshly built,
@@ -115,18 +157,25 @@ Run the command, then run `setup.ps1` again. The usual causes:
 
 - **Microphone:** VoiceTo and RecordAll need Windows to allow desktop apps to use
   the microphone (Settings, Privacy & security, Microphone).
-- **VoiceTo at sign-in:** `VoiceTo\install.ps1 -Startup -NoModels` adds it to Startup.
+- **VoiceTo at sign-in:**
+  `powershell -ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1" -Startup -NoModels`
+  adds it to Startup.
 - **Recording calls:** they should tell the people on a call that it is being recorded.
-- **Where their files go:** everything the tools save for them is in
-  `Documents\Productivity Tools`, not in the program folders. `Meetings` holds each call's
-  recording, transcript and summary; `Hours` holds ProjectTrack's `hours.json` and its
-  exports. Tell them this, so they can find a transcript later. VoiceTo's settings are in
-  `%APPDATA%\VoiceTo`.
+- **Where their files go:** what the tools save for them is in `Documents\Productivity Tools`:
+  `Meetings` holds each call's recording, transcript and summary; `Hours` holds
+  ProjectTrack's `hours.json` and its exports. MarkIt is the exception: it keeps its MarkIts
+  and exports in its own folder, in `MarkIt\Reviews`, `MarkIt\StudioData` and
+  `MarkIt\Exports`. Tell them this, so they can find a transcript or an export later.
+  VoiceTo's settings are in `%APPDATA%\VoiceTo`.
+- **Meeting summaries:** RecordAll's `summary.py` lays a meeting summary out as a PDF. It
+  runs on the installed Python and needs ReportLab, which `setup.ps1` installs.
 - **That data is theirs and stays on the PC.** Never commit, upload or paste it anywhere.
 - **Nothing here needs administrator rights**, apart from what winget itself asks for. Do not
   run the scripts as administrator.
 - **To update later:** `git pull` in each of the five folders, then run `setup.ps1` again.
-- **To remove it:** delete the suite folder and the desktop icon. VoiceTo's settings are in
+- **To remove it:** first move `Reviews`, `StudioData` and `Exports` out of the `MarkIt`
+  folder if the person wants to keep their MarkIts: deleting the suite folder deletes them.
+  Then delete the suite folder and the desktop icon. VoiceTo's settings are in
   `%APPDATA%\VoiceTo`, its log in `%LOCALAPPDATA%\VoiceTo`, and the speech models in
   `%USERPROFILE%\.cache\huggingface\hub`. Leave `Documents\Productivity Tools` alone unless
   the person asks: it holds their meetings and hours.

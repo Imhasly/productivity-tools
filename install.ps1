@@ -14,6 +14,7 @@ The suite goes in "Productivity Tools Suite" in your user folder.  To choose ano
 set it first:    $env:PRODUCTIVITY_TOOLS = "D:\Tools"
 Run it again at any time: it skips what is already there.
 #>
+& {  # everything inside the braces, so the pasted line leaves the PowerShell window's settings as they were
 param(
     [string]$Folder = $(if ($env:PRODUCTIVITY_TOOLS) { $env:PRODUCTIVITY_TOOLS } else { Join-Path $env:USERPROFILE "Productivity Tools Suite" }),
     [string]$Owner = "Imhasly",  # the GitHub account the tools are fetched from
@@ -30,12 +31,14 @@ function Install-WithWinget([string]$id, [string]$what) {
         throw "$what is missing and winget is not available to install it.  Install $what yourself, then run this again."
     }
     "installing $what"
+    $ErrorActionPreference = "Continue"  # a line winget prints on stderr must not stop the script
     winget install --id $id -e --source winget --accept-source-agreements --accept-package-agreements
     Update-Path
 }
 
+$notFound = "is still not found.  If Windows asked you to approve its install and it was turned down, run this again and approve it.  Otherwise close this window, open a new PowerShell and run this again."
 if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { Install-WithWinget "Git.Git" "Git" }
-if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { throw "Git is still not found.  Close this window, open a new PowerShell and run this again." }
+if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { throw "Git $notFound" }
 
 $hasPython = $false
 if (Get-Command py.exe -ErrorAction SilentlyContinue) {
@@ -44,7 +47,7 @@ if (Get-Command py.exe -ErrorAction SilentlyContinue) {
 }
 if (-not $hasPython) {
     Install-WithWinget "Python.Python.3.12" "Python 3.12"
-    if (-not (Get-Command py.exe -ErrorAction SilentlyContinue)) { throw "Python 3.12 is still not found.  Close this window, open a new PowerShell and run this again." }
+    if (-not (Get-Command py.exe -ErrorAction SilentlyContinue)) { throw "Python 3.12 $notFound" }
 }
 
 New-Item -ItemType Directory -Force -Path $Folder | Out-Null
@@ -52,12 +55,13 @@ $launcher = Join-Path $Folder "Productivity Tools"
 if (Test-Path -LiteralPath $launcher) { "have     Productivity Tools" }
 else {
     "fetching Productivity Tools"
-    git clone --quiet "https://github.com/$Owner/productivity-tools.git" $launcher
+    & { $ErrorActionPreference = "Continue"; git clone --quiet "https://github.com/$Owner/productivity-tools.git" $launcher }
     if ($LASTEXITCODE -ne 0) { throw "The launcher could not be fetched from https://github.com/$Owner/productivity-tools." }
 }
 
 $setup = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $launcher "setup.ps1"), "-Install", "-Owner", $Owner)
 if ($ShortcutFolder) { $setup += "-ShortcutFolder", $ShortcutFolder }
-& powershell.exe @setup
+& { $ErrorActionPreference = "Continue"; & powershell.exe @setup }  # setup.ps1 says itself what is still to do
 ""
 "The suite is in $Folder"
+} @args

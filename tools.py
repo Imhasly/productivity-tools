@@ -36,6 +36,10 @@ class Tool:
     command: list[str]
     folder: Path
 
+    def problem(self) -> str | None:
+        """What stops the tool from starting, as its row says it, or None."""
+        return setup_status(self.folder.is_dir(), Path(self.command[0]).is_file())
+
 
 # -- what each tool is doing (pure: easy to test) ------------------------------------------------
 
@@ -65,6 +69,17 @@ def voiceto_status(running: bool) -> tuple[str, bool]:
 
 def markit_status(running: bool) -> tuple[str, bool]:
     return ("Open · click to bring forward", True) if running else ("Not open · click to start", False)
+
+
+def setup_status(folder_found: bool, python_found: bool) -> str | None:
+    """The row's second line when the tool cannot be started: its folder is not beside the
+    launcher, or the Python it runs on (VoiceTo's environment, for VoiceTo and RecordAll) is
+    missing.  None when it can be started."""
+    if not folder_found:
+        return "Not installed · run setup.ps1"
+    if not python_found:
+        return "Not set up · run setup.ps1"
+    return None
 
 
 def markit_mutex(folder: Path = MARKIT) -> str:
@@ -178,7 +193,8 @@ class Window:
 
     def open(self, key: str) -> None:
         tool = next(tool for tool in self.tools if tool.key == key)
-        subprocess.Popen(tool.command, cwd=tool.folder)
+        if tool.problem() is None:  # otherwise the row already says what is missing
+            subprocess.Popen(tool.command, cwd=tool.folder)
         self.card.root.after(700, self.refresh)
 
     def refresh(self) -> None:
@@ -186,7 +202,8 @@ class Window:
         states = {"clock": clock_status(titles, saved_clock()), "recorder": recorder_status(titles),
                   "voiceto": voiceto_status(marker_exists(VOICETO_MUTEX)), "markit": markit_status(marker_exists(markit_mutex()))}  # fmt: skip
         for tool in self.tools:
-            text, active = states[tool.key]
+            problem = tool.problem()
+            text, active = (problem, False) if problem else states[tool.key]
             self.card.canvas.itemconfig(self.status[tool.key], text=text, fill=tool.colour if active else ui.DIM)
 
     def tick(self) -> None:
