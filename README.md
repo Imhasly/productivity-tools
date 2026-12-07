@@ -1,0 +1,97 @@
+# Productivity Tools
+
+A small suite of Windows desktop tools, and the one window that lists them with their live
+state. Everything runs on your own PC. Built for Windows 11 with Python 3.12 and not tried on
+anything else.
+
+![The launcher, with the clock running and a call being recorded](preview.png)
+
+| Tool | What it does |
+|---|---|
+| Productivity Tools (this folder) | The launcher: one row per tool, showing what it is doing. Click a row to open that tool. |
+| MarkIt | Marks up a snip of your CAD window as a numbered change request for an agent. |
+| VoiceTo | Push-to-talk dictation into any app, fully offline. |
+| RecordAll | Records a call in any app: your microphone and the PC's own sound. A transcript on request, made offline. |
+| ProjectTrack | Count-up clocks for hours worked, one per project. |
+
+Each tool has its own repository and its own README.
+
+## Install
+**The quick way.** Paste this one line into PowerShell:
+
+    irm https://raw.githubusercontent.com/Imhasly/productivity-tools/main/install.ps1 | iex
+
+It installs Git and Python 3.12 if they are missing, puts the suite in `Productivity Tools
+Suite` in your user folder, fetches the five tools, installs what they need and puts a
+**Productivity tools** icon on the desktop. VoiceTo's speech models are the big part, a
+download of about 4.3 GB. [`install.ps1`](install.ps1) is short; read it first if you like to
+know what a pasted command does.
+
+**With an AI agent** (Claude Code or similar). Point it at this repository and ask it to set
+the suite up. [`AGENTS.md`](AGENTS.md) gives it the steps, the checks and what to ask you
+first. It needs to be an agent that can run commands on your PC; a chat window alone cannot
+install anything.
+
+**By hand.**
+1. Install Python 3.12 (python.org) and Git.
+2. Make a folder for the suite and clone this repository into it as `Productivity Tools`:
+
+       git clone https://github.com/Imhasly/productivity-tools.git "Productivity Tools"
+
+3. Run the setup script:
+
+       powershell -ExecutionPolicy Bypass -File ".\Productivity Tools\setup.ps1" -Install
+
+   It fetches the other four tools beside this folder (skipping any already there), puts a
+   **Productivity tools** icon on the desktop, and installs what the tools need that is
+   missing: Pillow, ffmpeg, VoiceTo's own environment and speech models (a large download)
+   and MarkIt's CAD capture program. Without `-Install` it only lists what is missing, with
+   the command for each.
+
+The launcher finds the other tools by folder name, side by side with this one:
+`ProjectTrack`, `RecordAll`, `VoiceTo` and `MarkIt`. RecordAll and the
+tests run on VoiceTo's own Python environment (`VoiceTo\.venv`, made by VoiceTo's
+`install.ps1`); the launcher, ProjectTrack and MarkIt run on the installed Python,
+which needs Pillow.
+
+## Use
+- **Your files:** everything the tools save for you is in `Documents\Productivity Tools`:
+  `Meetings` (each call's recording, transcript and summary, in a folder named for its date
+  and time) and `Hours` (ProjectTrack's record and its exports). Nothing of yours is
+  kept in the program folders.
+- **Open:** double-click **Productivity tools** on the desktop.
+- **MarkIt** row: shows whether MarkIt is open. Click to open it (or bring it to the front).
+- **VoiceTo** row: shows whether VoiceTo is running in the tray. Click to start it if not.
+- **RecordAll** row: click to start recording; while recording it shows the time, and
+  a click stops and saves.
+- **ProjectTrack** row: shows the total and "running" or "paused" (the running project's
+  name and time when the clock has several projects). Click to open the clock
+  (or bring it to the front).
+- Drag the card to move it; – minimises, × closes. Closing it does not close the tools.
+
+## How it works
+- `tools.py`: the window. Once a second it reads the other tools' window titles (the clock's
+  reads "2 h 19 min · running · ProjectTrack", the recorder's "Recording 12:34 ·
+  RecordAll"), the clock's saved total in `Documents\Productivity Tools\Hours\hours.json`, and whether VoiceTo's
+  and MarkIt's single-instance markers exist. MarkIt names its marker after its own folder, so
+  the launcher works the same name out for `..\MarkIt`. A click starts the tool exactly as its
+  own desktop icon does.
+- `ui.py` also says where saved files go (`saved_files`): the Documents folder as Windows
+  reports it, so a Documents folder that has been moved is followed.
+- `ui.py`: the shared look, used by this window and by RecordAll: the dark
+  frameless card (taskbar button, minimise, rounded corners, drag) and smooth drawing with
+  Pillow. ProjectTrack was built first and still carries its own copy of the same code.
+- Run with the installed Python (`pythonw`), which has Pillow. `tools.ico` is the desktop icon.
+- `setup.ps1`: fetches the other tools, checks what they need and makes the desktop icon.
+  `install.ps1`: the one pasted line, which gets Git, Python and this folder and then runs
+  `setup.ps1`. `AGENTS.md`: the same install written as steps for an AI agent.
+- Tests: `"..\VoiceTo\.venv\Scripts\python.exe" -m pytest tests`
+
+## Not done
+- Adding another tool means adding one entry to the list in `tools.py` and a status function,
+  and making the card one row taller (`H`).
+- ProjectTrack has not been moved onto `ui.py`.
+- `install.ps1` and `setup.ps1` have been run on the PC the tools were built on, not yet on a
+  clean one: there, Git, Python, ffmpeg and the speech models were already present.
+
+Built November 2026; MarkIt's row added December 2026. MIT licence: see `LICENSE`.

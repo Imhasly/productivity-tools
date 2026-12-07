@@ -1,0 +1,6 @@
+# Personal working notes for Claude sessions on the owner's laptop: not part of the tool.
+/CLAUDE.md
+
+__pycache__/
+*.pyc
+.pytest_cache/
