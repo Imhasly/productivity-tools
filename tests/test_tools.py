@@ -28,8 +28,26 @@ def test_recorder_states():
 
 
 def test_voiceto_states():
-    assert tools.voiceto_status(True) == ("Running in the tray", True)
     assert tools.voiceto_status(False) == ("Not running · click to start", False)
+    # while it runs, the row says how to dictate: nothing else on screen does
+    assert tools.voiceto_status(True) == ("On · hold Caps Lock to dictate", True)
+    assert tools.voiceto_status(True, "ctrl+alt+v") == ("On · hold Ctrl + Alt + V to dictate", True)
+    assert tools.voiceto_status(True, "f13", "toggle") == ("On · press F13 to dictate", True)
+    # a key kept as a number has no name to show, and a long name would not fit the row
+    assert tools.voiceto_status(True, "vk:0x7C") == ("On · hold your key to dictate", True)
+    assert tools.voiceto_status(True, "ctrl+shift+alt+f12") == ("On · hold your key to dictate", True)
+    assert tools.voiceto_status(True, "ctrl+alt+v", "toggle") == ("On · press your key to dictate", True)
+
+
+def test_voiceto_key_is_read_from_its_settings(tmp_path):
+    settings = tmp_path / "config.toml"
+    assert tools.voiceto_key(settings) == ("caps lock", "hold")  # no settings yet: VoiceTo's own defaults
+    settings.write_text('[hotkeys]\ntranscribe = "scroll lock"\nmode = "toggle"\n', encoding="utf-8")
+    assert tools.voiceto_key(settings) == ("scroll lock", "toggle")
+    settings.write_text("[engine]\ncpu_threads = 0\n", encoding="utf-8")
+    assert tools.voiceto_key(settings) == ("caps lock", "hold")
+    settings.write_text("not = [toml", encoding="utf-8")  # a file that cannot be read as settings
+    assert tools.voiceto_key(settings) == ("caps lock", "hold")
 
 
 def test_markit_states():

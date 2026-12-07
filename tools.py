@@ -9,8 +9,10 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +23,7 @@ WORKSPACE = HERE.parent
 VOICETO_PYTHON = WORKSPACE / "VoiceTo" / ".venv" / "Scripts" / "pythonw.exe"
 CLOCK_STATE = ui.saved_files("Hours", "hours.json")  # ProjectTrack keeps its hours in Documents
 VOICETO_MUTEX = "Local\\VoiceTo.single-instance"  # VoiceTo holds this while it runs
+VOICETO_SETTINGS = Path(os.environ.get("APPDATA", ""), "VoiceTo", "config.toml")  # its keys are in it
 MARKIT = WORKSPACE / "MarkIt"
 
 W, H = 300, 366
@@ -63,8 +66,30 @@ def recorder_status(titles: list[str]) -> tuple[str, bool]:
     return "Not recording · click to start", False
 
 
-def voiceto_status(running: bool) -> tuple[str, bool]:
-    return ("Running in the tray", True) if running else ("Not running · click to start", False)
+def voiceto_status(running: bool, key: str = "caps lock", mode: str = "hold") -> tuple[str, bool]:
+    """While VoiceTo runs its row says how to dictate, which nothing else on screen does.
+    `key` and `mode` are as VoiceTo's settings spell them: "caps lock", "ctrl+alt+v"; "hold"
+    (speak while the key is down) or "toggle" (a press starts, a press stops)."""
+    if not running:
+        return "Not running · click to start", False
+    how = "press" if mode == "toggle" else "hold"
+    name = " + ".join(" ".join(part.split()).title() for part in key.split("+"))
+    text = f"On · {how} {name} to dictate"
+    if ":" in key or not name or len(text) > 35:  # a key kept as a number, or too long for the row
+        text = f"On · {how} your key to dictate"
+    return text, True
+
+
+def voiceto_key(settings: Path = VOICETO_SETTINGS) -> tuple[str, str]:
+    """The key that dictates and how it is used, from VoiceTo's settings; VoiceTo's own
+    defaults when it has none yet or they cannot be read."""
+    try:
+        hotkeys = tomllib.loads(settings.read_text(encoding="utf-8")).get("hotkeys")
+    except (OSError, ValueError):
+        hotkeys = None
+    if not isinstance(hotkeys, dict):
+        hotkeys = {}
+    return str(hotkeys.get("transcribe", "caps lock")), str(hotkeys.get("mode", "hold"))
 
 
 def markit_status(running: bool) -> tuple[str, bool]:
@@ -200,7 +225,8 @@ class Window:
     def refresh(self) -> None:
         titles = window_titles()
         states = {"clock": clock_status(titles, saved_clock()), "recorder": recorder_status(titles),
-                  "voiceto": voiceto_status(marker_exists(VOICETO_MUTEX)), "markit": markit_status(marker_exists(markit_mutex()))}  # fmt: skip
+                  "voiceto": voiceto_status(marker_exists(VOICETO_MUTEX), *voiceto_key()),
+                  "markit": markit_status(marker_exists(markit_mutex()))}  # fmt: skip
         for tool in self.tools:
             problem = tool.problem()
             text, active = (problem, False) if problem else states[tool.key]

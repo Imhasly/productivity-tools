@@ -154,7 +154,7 @@ If it ends with `Still to do:` instead, go to section 4.
    belongs to a tool whose folder or environment is missing; a click on it does nothing.
 4. Tell them how VoiceTo starts: click its row. The first time, its Settings window opens.
    After that it sits in the system tray; holding **Caps Lock** dictates into whatever app
-   has the keyboard.
+   has the keyboard. Its row on the card says so while it runs: `On · hold Caps Lock to dictate`.
 
 ## 4. If something is still to do
 

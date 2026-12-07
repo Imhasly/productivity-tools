@@ -76,6 +76,8 @@ which needs Pillow.
 - **Open:** double-click **Productivity tools** on the desktop.
 - **MarkIt** row: shows whether MarkIt is open. Click to open it (or bring it to the front).
 - **VoiceTo** row: shows whether VoiceTo is running in the tray. Click to start it if not.
+  While it runs the row says how to dictate, `On · hold Caps Lock to dictate`, naming the key
+  that is set in VoiceTo's own settings.
 - **RecordAll** row: click to start recording; while recording it shows the time, and
   a click stops and saves.
 - **ProjectTrack** row: shows the total and "running" or "paused" (the running project's
@@ -88,7 +90,8 @@ which needs Pillow.
   reads "2 h 19 min · running · ProjectTrack", the recorder's "Recording 12:34 ·
   RecordAll"), the clock's saved total in `Documents\Productivity Tools\Hours\hours.json`, and whether VoiceTo's
   and MarkIt's single-instance markers exist. MarkIt names its marker after its own folder, so
-  the launcher works the same name out for `..\MarkIt`. A click starts the tool with `pythonw`:
+  the launcher works the same name out for `..\MarkIt`. The key named in VoiceTo's row is read
+  from VoiceTo's settings, `%APPDATA%\VoiceTo\config.toml`. A click starts the tool with `pythonw`:
   VoiceTo and RecordAll on VoiceTo's environment, the others on the installed Python. When a
   tool's folder or that Python is missing, its row says so (`Not installed · run setup.ps1`,
   `Not set up · run setup.ps1`) and a click on it does nothing.
