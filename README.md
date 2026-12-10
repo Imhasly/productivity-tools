@@ -9,12 +9,13 @@ anything else.
 | Tool | What it does |
 |---|---|
 | Productivity Tools (this folder) | The launcher: one row per tool, showing what it is doing. Click a row to open that tool. |
-| MarkIt | Marks up a snip of your CAD window as a numbered change request for an agent. |
-| VoiceTo | Push-to-talk dictation into any app, fully offline. |
-| RecordAll | Records a call in any app: your microphone and the PC's own sound. A transcript on request, made offline. |
-| ProjectTrack | Count-up clocks for hours worked, one per project. |
+| [MarkIt](https://github.com/Imhasly/markit) | Marks up a snip of your CAD window as a numbered change request for an agent. |
+| [VoiceTo](https://github.com/Imhasly/voiceto) | Push-to-talk dictation into any app, fully offline. |
+| [RecordAll](https://github.com/Imhasly/recordall) | Records a call in any app: your microphone and the PC's own sound. A transcript on request, made offline. |
+| [ProjectTrack](https://github.com/Imhasly/projecttrack) | Count-up clocks for hours worked, one per project. |
 
-Each tool has its own repository and its own README.
+Each tool has its own repository and its own README: the names above link to them. Installing
+from this page gets all five. To take only one, see [Just one tool](#just-one-tool).
 
 ## Install
 **Nearly all of the download is two AI models, about 4.3 GB together.** They are fetched once
@@ -39,9 +40,9 @@ Suite` in your user folder, fetches the five tools, installs what they need and 
 first if you like to know what a pasted command does.
 
 **With an AI agent** (Claude Code or similar). Point it at this repository and ask it to set
-the suite up. [`AGENTS.md`](AGENTS.md) gives it the steps, the checks and what to ask you
-first. It needs to be an agent that can run commands on your PC; a chat window alone cannot
-install anything.
+the suite up, or only the tool you want. [`AGENTS.md`](AGENTS.md) gives it the steps, the
+checks and what to ask you first. It needs to be an agent that can run commands on your PC;
+a chat window alone cannot install anything.
 
 **By hand.**
 1. Install Python 3.12 (python.org) and Git.
@@ -64,6 +65,43 @@ The launcher finds the other tools by folder name, side by side with this one:
 tests run on VoiceTo's own Python environment (`VoiceTo\.venv`, made by VoiceTo's
 `install.ps1`); the launcher, ProjectTrack and MarkIt run on the installed Python,
 which needs Pillow.
+
+### Just one tool
+MarkIt, ProjectTrack and VoiceTo each run on their own, without the launcher and without the
+other tools. Install Python 3.12 and Git first (step 1 of **By hand**). Then paste the lines
+for the tool you want into PowerShell. The tool goes into a folder of its own name in your
+user folder.
+
+**MarkIt** (under 1 MB, no models):
+
+    git clone https://github.com/Imhasly/markit.git "$HOME\MarkIt"
+    py -3.12 -m pip install Pillow
+    pyw -3.12 "$HOME\MarkIt\MarkIt.pyw"
+
+**ProjectTrack** (under 1 MB, no models):
+
+    git clone https://github.com/Imhasly/projecttrack.git "$HOME\ProjectTrack"
+    py -3.12 -m pip install Pillow
+    pyw -3.12 "$HOME\ProjectTrack\projecttrack.py"
+
+The last line of each starts the tool: paste it into PowerShell whenever you want to open the
+tool again. MarkIt works at once with snips, pasted images and image files; for STL and
+Onshape views, build its capture program as
+[its README](https://github.com/Imhasly/markit#build-from-source) says.
+
+**VoiceTo** (the two models above, about 4.3 GB, are its download):
+
+    git clone https://github.com/Imhasly/voiceto.git "$HOME\VoiceTo"
+    powershell -ExecutionPolicy Bypass -File "$HOME\VoiceTo\install.ps1" -Desktop
+
+The second line installs it and puts a **VoiceTo** icon on the desktop, which starts it.
+
+**RecordAll** does not run on its own: it runs on VoiceTo's Python environment, uses VoiceTo's
+speech recognition for transcripts and takes its look from the launcher's folder. Install the
+whole suite for it. Beside VoiceTo's download, the other tools add almost nothing.
+
+With an AI agent, ask for only the tool you want: [`AGENTS.md`](AGENTS.md) has those steps
+too, and the agent can put an icon for MarkIt or ProjectTrack on your desktop.
 
 ## Use
 - **Your files:** what the tools save for you is in `Documents\Productivity Tools`:
@@ -110,6 +148,9 @@ which needs Pillow.
 - Adding another tool means adding one entry to the list in `tools.py` and a status function,
   and making the card one row taller (`H`).
 - ProjectTrack has not been moved onto `ui.py`.
+- `install.ps1` and `setup.ps1` fetch all five tools: there is no choosing among them. One
+  tool on its own is fetched by hand (**Just one tool**), and MarkIt and ProjectTrack then
+  have no desktop icon unless one is made for them.
 - `install.ps1` and `setup.ps1` have been run on the PC the tools were built on, not yet on a
   clean one: there, Git, Python, ffmpeg and the two models were already present.
 

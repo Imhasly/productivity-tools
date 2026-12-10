@@ -24,6 +24,9 @@ Five tools, each its own repository, as five folders side by side in one suite f
 The launcher finds the others by those folder names, beside its own folder. Do not rename
 the folders, nest them, or put them in different places.
 
+If the person wants only one of the tools and not the suite, go by section 2c: MarkIt,
+ProjectTrack and VoiceTo each run on their own. RecordAll does not.
+
 ## 1. Ask the person first
 
 Get a clear yes to each of these before you run anything:
@@ -50,6 +53,8 @@ Get a clear yes to each of these before you run anything:
    RecordAll, which runs on VoiceTo's environment. ProjectTrack, MarkIt and the
    launcher still work. In that case use the steps in section 2b, do not run VoiceTo's
    installer, and do not use `-Install`.
+4. **If they want only one tool, not the suite:** agree the folder as in 1, then say what
+   that one tool needs, which section 2c lists, and get the same clear yes.
 
 ## How long it takes, and how to wait for it
 
@@ -127,6 +132,78 @@ If it ends with `Still to do:` instead, go to section 4.
    Then run `setup.ps1` again: it should end with `Everything is in place.` Instead of running
    the commands one by one, you can also run `setup.ps1` with `-Install` as a background
    command; it runs them all.
+
+## 2c. Or install one tool on its own
+
+This is for a person who asked for one tool and not the suite. MarkIt, ProjectTrack and
+VoiceTo each run without the launcher and without the other tools; for two of them, do each.
+Fetch only that tool's repository. Do not run this repository's `install.ps1` or `setup.ps1`:
+they fetch all five.
+
+Put the tool in the folder you agreed on, under its folder name from the table at the top.
+Check Git and Python 3.12 as in step 1 of section 2b. Then (replace `<suite>`):
+
+- **MarkIt** needs Pillow. It is under 1 MB and uses no models.
+
+      git clone https://github.com/Imhasly/markit.git "<suite>\MarkIt"
+      py -3.12 -m pip install Pillow
+      powershell -ExecutionPolicy Bypass -File "<suite>\MarkIt\Build.ps1"
+      pyw -3.12 "<suite>\MarkIt\MarkIt.pyw"
+
+  The third line builds its CAD capture program. It should end with exit code 0, and
+  `Draftmark.exe` is then in MarkIt's folder. If Windows blocks or removes that program, see
+  section 4: MarkIt still works from snips, the clipboard and image files. The last line
+  starts MarkIt. You should see a window titled `MarkIt`, with an example open in it.
+
+- **ProjectTrack** needs Pillow. It is under 1 MB and uses no models.
+
+      git clone https://github.com/Imhasly/projecttrack.git "<suite>\ProjectTrack"
+      py -3.12 -m pip install Pillow
+      pyw -3.12 "<suite>\ProjectTrack\projecttrack.py"
+
+  The last line starts it. You should see a small dark card with a clock on it; its taskbar
+  title reads `0 h 00 min · paused · ProjectTrack`.
+
+- **VoiceTo** makes its own Python environment (about 250 MB of packages) and downloads the
+  two models (about 4.3 GB). Tell the person so and name the models, as in section 1.
+
+      git clone https://github.com/Imhasly/voiceto.git "<suite>\VoiceTo"
+      powershell -ExecutionPolicy Bypass -File "<suite>\VoiceTo\install.ps1" -Desktop
+
+  Run the second line as a background command and wait for it (see "How long it takes"). It
+  should end with `Done. Start VoiceTo with run.bat ...` and exit code 0. `-Desktop` puts a
+  **VoiceTo** icon on the desktop. Tell the person: double-click that icon; the first time,
+  its Settings window opens; after that it sits in the system tray, and holding **Caps Lock**
+  dictates into whatever app has the keyboard. Section 5 has what to say about the microphone
+  and about starting it at sign-in.
+
+- **RecordAll** does not run on its own. It runs on VoiceTo's Python environment, uses
+  VoiceTo's speech recognition for transcripts and takes its look from this repository's
+  folder, so it needs `VoiceTo` and `Productivity Tools` beside it, and ffmpeg. For RecordAll,
+  install the suite: beside VoiceTo's download, MarkIt and ProjectTrack add under 2 MB.
+
+MarkIt and ProjectTrack have no installer, so nothing has put an icon on the desktop, and
+without one the person has to paste the last line above every time. Offer them an icon. For
+MarkIt:
+
+    $python = & py.exe -3.12 -c "import sys; print(sys.executable)"
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "MarkIt.lnk"))
+    $link.TargetPath = Join-Path (Split-Path $python -Parent) "pythonw.exe"
+    $link.Arguments = '"<suite>\MarkIt\MarkIt.pyw"'
+    $link.WorkingDirectory = "<suite>\MarkIt"
+    $link.IconLocation = "<suite>\MarkIt\src\Draftmark.ico,0"
+    $link.Save()
+
+For ProjectTrack it is the same with `ProjectTrack.lnk`,
+`"<suite>\ProjectTrack\projecttrack.py"`, `<suite>\ProjectTrack` and
+`<suite>\ProjectTrack\clock.ico,0`.
+
+Section 3 checks the suite; for one tool, the checks are the ones given above. What the tool
+saves for the person is in `Documents\Productivity Tools`, as section 5 says. To update it
+later: `git pull` in its folder. For MarkIt, close it first and run `Build.ps1` again
+afterwards; for VoiceTo, quit it from the tray and start it again. To add the rest of the
+suite later, fetch this repository into the same folder as `Productivity Tools` (step 2 of
+section 2b) and run its `setup.ps1`: it skips the tools that are already there.
 
 ## 3. Check that it worked
 
