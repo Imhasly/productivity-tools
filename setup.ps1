@@ -50,8 +50,14 @@ function Invoke-Checked([scriptblock]$run) {
 }
 
 function Find-Python {
+    # py is asked for the path as hex: printed as text, a user folder with an accent in its
+    # name is garbled on the way, and nothing is found at the garbled path.
     $ErrorActionPreference = "Continue"  # with "Stop", any line py prints on stderr would stop the script
-    if (Get-Command py.exe -ErrorAction SilentlyContinue) { & py.exe -3.12 -c "import sys; print(sys.executable)" 2>$null }
+    if (-not (Get-Command py.exe -ErrorAction SilentlyContinue)) { return }
+    $hex = & py.exe -3.12 -c "import sys; print(sys.executable.encode().hex())" 2>$null | Select-Object -Last 1
+    if ($LASTEXITCODE -ne 0 -or -not $hex) { return }
+    $found = [Text.Encoding]::UTF8.GetString([byte[]]($hex.Trim() -split "(..)" -ne "" | ForEach-Object { [Convert]::ToByte($_, 16) }))
+    if (Test-Path -LiteralPath $found) { $found }
 }
 
 function Get-VoiceToGap([string]$python) {

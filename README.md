@@ -18,18 +18,6 @@ Each tool has its own repository and its own README: the names above link to the
 from this page gets all five. To take only one, see [Just one tool](#just-one-tool).
 
 ## Install
-**Nearly all of the download is two AI models, about 4.3 GB together.** They are fetched once
-from Hugging Face and then run on your own PC, which is how dictation and transcripts work
-offline:
-
-- **NVIDIA Parakeet TDT 0.6B v3**, about 3.2 GB: the speech recognition, for VoiceTo's
-  dictation and RecordAll's transcripts. It is fetched in two precisions, an accurate one and
-  a faster one, as
-  [the ONNX conversion that istupakov publishes](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/tree/main).
-- **Qwen2.5 1.5B Instruct**, about 1.1 GB: a small language model that tidies up what you
-  dictate with VoiceTo. It is
-  [one file that Qwen publishes](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/qwen2.5-1.5b-instruct-q4_k_m.gguf).
-
 **The quick way.** Paste this one line into PowerShell:
 
     irm https://raw.githubusercontent.com/Imhasly/productivity-tools/main/install.ps1 | iex
@@ -43,6 +31,21 @@ first if you like to know what a pasted command does.
 the suite up, or only the tool you want. [`AGENTS.md`](AGENTS.md) gives it the steps, the
 checks and what to ask you first. It needs to be an agent that can run commands on your PC;
 a chat window alone cannot install anything.
+
+**Nearly all of the download is for VoiceTo: its two AI models, about 4.3 GB together.** They
+are fetched once from Hugging Face and then run on your own PC, which is how dictation and
+transcripts work offline:
+
+- **NVIDIA Parakeet TDT 0.6B v3**, about 3.2 GB: the speech recognition, for VoiceTo's
+  dictation and RecordAll's transcripts. It is fetched in two precisions, an accurate one and
+  a faster one, as
+  [the ONNX conversion that istupakov publishes](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/tree/main).
+- **Qwen2.5 1.5B Instruct**, about 1.1 GB: a small language model that tidies up what you
+  dictate with VoiceTo. It is
+  [one file that Qwen publishes](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/qwen2.5-1.5b-instruct-q4_k_m.gguf).
+
+The other tools are small, and each tool can be installed separately: see
+[Just one tool](#just-one-tool) below.
 
 **By hand.**
 1. Install Python 3.12 (python.org) and Git.
@@ -68,40 +71,32 @@ which needs Pillow.
 
 ### Just one tool
 MarkIt, ProjectTrack and VoiceTo each run on their own, without the launcher and without the
-other tools. Install Python 3.12 and Git first (step 1 of **By hand**). Then paste the lines
-for the tool you want into PowerShell. The tool goes into a folder of its own name in your
-user folder.
+other tools, and each has an install line of its own. Paste the line for the tool you want
+into PowerShell. It installs Git and Python 3.12 if they are missing, puts the tool in
+`Productivity Tools Suite` in your user folder and puts an icon for it on the desktop.
 
-**MarkIt** (under 1 MB, no models):
+**[MarkIt](https://github.com/Imhasly/markit#install)** (under 1 MB, no models):
 
-    git clone https://github.com/Imhasly/markit.git "$HOME\MarkIt"
-    py -3.12 -m pip install Pillow
-    pyw -3.12 "$HOME\MarkIt\MarkIt.pyw"
+    irm https://raw.githubusercontent.com/Imhasly/markit/main/install.ps1 | iex
 
-**ProjectTrack** (under 1 MB, no models):
+**[ProjectTrack](https://github.com/Imhasly/projecttrack#install)** (under 1 MB, no models):
 
-    git clone https://github.com/Imhasly/projecttrack.git "$HOME\ProjectTrack"
-    py -3.12 -m pip install Pillow
-    pyw -3.12 "$HOME\ProjectTrack\projecttrack.py"
+    irm https://raw.githubusercontent.com/Imhasly/projecttrack/main/install.ps1 | iex
 
-The last line of each starts the tool: paste it into PowerShell whenever you want to open the
-tool again. MarkIt works at once with snips, pasted images and image files; for STL and
-Onshape views, build its capture program as
-[its README](https://github.com/Imhasly/markit#build-from-source) says.
+**[VoiceTo](https://github.com/Imhasly/voiceto#install)** (the two models above, about 4.3 GB, are its download):
 
-**VoiceTo** (the two models above, about 4.3 GB, are its download):
+    irm https://raw.githubusercontent.com/Imhasly/voiceto/main/install.ps1 | iex
 
-    git clone https://github.com/Imhasly/voiceto.git "$HOME\VoiceTo"
-    powershell -ExecutionPolicy Bypass -File "$HOME\VoiceTo\install.ps1" -Desktop
+**[RecordAll](https://github.com/Imhasly/recordall#install)** does not run on its own: it
+runs on VoiceTo's Python environment, uses VoiceTo's speech recognition for transcripts and
+takes its look from the launcher's folder. Install the whole suite for it. Beside VoiceTo's
+download, the other tools add almost nothing.
 
-The second line installs it and puts a **VoiceTo** icon on the desktop, which starts it.
+The rest of the suite can join a tool later: the quick way at the top of this section skips
+the tools that are already there.
 
-**RecordAll** does not run on its own: it runs on VoiceTo's Python environment, uses VoiceTo's
-speech recognition for transcripts and takes its look from the launcher's folder. Install the
-whole suite for it. Beside VoiceTo's download, the other tools add almost nothing.
-
-With an AI agent, ask for only the tool you want: [`AGENTS.md`](AGENTS.md) has those steps
-too, and the agent can put an icon for MarkIt or ProjectTrack on your desktop.
+With an AI agent, point it at the tool's own page and ask it to set that tool up: each has an
+`AGENTS.md` of its own.
 
 ## Use
 - **Your files:** what the tools save for you is in `Documents\Productivity Tools`:
@@ -149,9 +144,9 @@ too, and the agent can put an icon for MarkIt or ProjectTrack on your desktop.
   and making the card one row taller (`H`).
 - ProjectTrack has not been moved onto `ui.py`.
 - `install.ps1` and `setup.ps1` fetch all five tools: there is no choosing among them. One
-  tool on its own is fetched by hand (**Just one tool**), and MarkIt and ProjectTrack then
-  have no desktop icon unless one is made for them.
+  tool on its own has an install line of its own (**Just one tool**).
 - `install.ps1` and `setup.ps1` have been run on the PC the tools were built on, not yet on a
-  clean one: there, Git, Python, ffmpeg and the two models were already present.
+  clean one: there, Git, Python, ffmpeg and the two models were already present. The same
+  goes for each tool's own `install.ps1`.
 
 Built November 2026; MarkIt's row added December 2026. MIT licence: see `LICENSE`.
